@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Calculadora de juros compostos com aportes mensais. Grátis, sem login e funciona sem internet.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Calculadora de juros compostos</title>
+<style>
+
+:root {
+  color-scheme: dark;
+  --bg: #0B0F14;
+  --paper: #202B36;
+  --control: #151E28;
+  --soft: #283746;
+  --ink: #EAF4FA;
+  --muted: #94A3B8;
+  --line: #344454;
+  --control-border: #61768A;
+  --accent: #00D9FF;
+  --accent-ink: #0B0F14;
+  --accent-hover: #66EAFF;
+  --accent-active: #00BCD9;
+  --red: #FF7185;
+  --success: #66E3A1;
+  --gross: #81BAFF;
+  --invested: #A4B3C5;
+  --radius: 12px;
+  --control-radius: 8px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --font: "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  font-synthesis: none;
+}
+
+*{box-sizing:border-box}
+body{margin:0}
+button,input,select{font:inherit}
+button,select,summary{cursor:pointer}
+button{color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,.table-scroll:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+button:disabled{cursor:not-allowed;opacity:.45}
+button,input,select{transition:border-color .15s,background .15s}
+.wrap{max-width:1220px;margin:0 auto;padding:0 36px}
+
+
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;padding:26px 0 20px}
+.eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+h1{font-size:39px;font-weight:600;letter-spacing:-1.6px;line-height:1.12;margin:0}
+.hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.65;max-width:325px}
+.layout{display:grid;grid-template-columns:350px minmax(0,1fr);gap:22px;align-items:start}
+.card{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+.form-card{padding:25px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+h2{font-size:17px;letter-spacing:-.35px;margin:0;font-weight:600}
+.text-btn{border:0;background:none;padding:4px 0;color:var(--muted);font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.field{margin-bottom:22px}
+.field>label,.field-label{display:block;font-size:12px;font-weight:600;margin-bottom:9px}
+.input-wrap{display:flex;border:1px solid var(--control-border);border-radius:var(--control-radius);min-height:49px;background:var(--control);align-items:center;overflow:hidden}
+.input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.input-wrap .prefix{font-size:13px;color:var(--muted);padding-left:14px}
+.input-wrap input{min-width:0;width:100%;border:0;background:transparent;outline:none!important;color:var(--ink);padding:13px 13px;font-weight:500;font-size:16px;font-variant-numeric:tabular-nums}
+.input-wrap:has([aria-invalid=true]){border-color:var(--red)}
+.input-wrap .suffix{color:var(--muted);font-size:13px;padding-right:13px}
+.input-wrap select{align-self:stretch;border:0;border-left:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 9px;font-size:12px;max-width:100px}
+.hint{font-size:11px;line-height:1.5;color:var(--muted);margin:7px 0 0;min-height:16px}
+.select-full{border:1px solid var(--control-border);border-radius:var(--control-radius);min-height:45px;padding:10px 11px;width:100%;background:var(--control);color:var(--ink);font-size:13px}
+.error{font-size:12px;color:var(--red);margin:0 0 12px;line-height:1.5}
+.error:empty{display:none}
+.privacy{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:11px;line-height:1.6;margin-top:22px}
+.privacy svg{flex:none;margin-top:2px;width:15px;height:15px}
+.results{display:grid;gap:18px;min-width:0}
+.result-card{position:relative;overflow:hidden;background:var(--paper);color:var(--ink);padding:var(--space-lg);border-radius:var(--radius)}
+.result-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.result-label{font-size:12px;color:var(--muted)}
+.period-badge{font-size:10px;border:1px solid var(--line);padding:5px 9px;border-radius:20px;color:var(--accent)}
+.total{font-size:43px;letter-spacing:-1.8px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.3;margin:10px 0 21px;overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:15px;padding-top:20px;border-top:1px solid var(--line)}
+.metric-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}
+.legend-dot{height:8px;width:8px;display:inline-block;background:var(--invested);border-radius:2px;flex:none}
+.legend-dot.interest{background:var(--accent)}
+.metric-value{font-size:20px;font-weight:500;margin-top:7px;letter-spacing:-.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric-value.green{color:var(--accent)}
+.split-bar{display:flex;height:5px;background:var(--invested);border-radius:9px;overflow:hidden;margin-top:22px}
+.split-bar span{display:block;margin-left:auto;background:var(--accent);min-width:0}
+.composition{font-size:10px;color:var(--muted);margin-top:9px;line-height:1.5}
+.chart-card{padding:23px 25px 17px}
+.chart-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chart-sub{font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-top:17px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend-line{display:inline-block;width:15px;border-top:3px solid var(--accent);border-radius:2px}
+.legend-line.invested{border-color:var(--invested);border-top-style:dashed}
+.chart-wrap{width:100%;margin-top:10px}
+#chart{display:block;width:100%;height:auto;overflow:visible}
+.chart-note{font-size:10px;line-height:1.6;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin:8px 0 0}
+.breakdown{padding:0 25px}
+.breakdown>summary{display:flex;align-items:center;justify-content:space-between;gap:15px;list-style:none;padding:21px 0;font-weight:600;font-size:13px}
+.breakdown>summary::-webkit-details-marker{display:none}
+.chevron{font-size:18px;color:var(--muted);transition:transform .2s}
+.breakdown[open] .chevron{transform:rotate(180deg)}
+.table-tools{display:flex;justify-content:space-between;gap:12px;align-items:center;padding-bottom:17px}
+.table-select{border:1px solid var(--line);border-radius:7px;padding:6px;font-size:11px;color:var(--ink);background:var(--control)}
+.table-scroll{max-height:350px;overflow:auto;margin:0 -25px;border-top:1px solid var(--line);border-radius:0 0 var(--radius) var(--radius)}
+table{border-collapse:collapse;width:100%;font-size:11px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:13px 15px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:10px;position:sticky;top:0;background:var(--control);z-index:1}
+td:first-child,th:first-child{text-align:left;padding-left:25px}
+td:last-child,th:last-child{padding-right:25px}
+td:last-child{font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+caption{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+.notes{padding:27px 0 10px}
+.notes summary{font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.notes-content{max-width:750px;font-size:12px;line-height:1.8;color:var(--muted);margin-top:14px}
+.notes-content p{margin:7px 0}
+.formula{background:var(--control);padding:11px 15px;border-radius:8px;color:var(--ink);overflow-wrap:anywhere;font-family:Consolas,monospace;font-size:11px}
+
+
+.invalid .result-card,.invalid .chart-card{opacity:1}
+.invalid .chart-wrap{visibility:hidden}
+.noscript{padding:18px;border:1px solid var(--red);color:var(--red);margin:20px 0;border-radius:12px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
+@media(min-width:1350px){.wrap{max-width:1260px}
+.layout{grid-template-columns:370px minmax(0,1fr)}}
+@media(max-width:850px){.wrap{padding:0 22px}
+.hero{padding-top:20px}
+h1{font-size:32px}
+.hero p{max-width:240px;font-size:12px}
+.layout{grid-template-columns:300px minmax(0,1fr);gap:16px}
+.form-card{padding:22px}
+.total{font-size:33px}
+.result-card{padding:24px}
+.metric-value{font-size:17px}
+.chart-card{padding:22px 18px}}
+@media(max-width:680px){.wrap{padding:0 18px}
+
+.hero{display:block;padding:20px 0 16px}
+h1{font-size:33px}
+.hero p{margin-top:13px;max-width:360px;font-size:13px}
+.layout{grid-template-columns:1fr;gap:18px}
+.form-card{padding:23px}
+.field{margin-bottom:19px}
+.total{font-size:38px}
+.metric-value{font-size:19px}
+.results{gap:16px}
+
+.chart-note{font-size:11px}
+.result-card{padding:26px}
+.notes{padding-top:23px}}
+@media(max-width:360px){.total{font-size:30px}
+.metric-value{font-size:16px}
+.metrics{gap:8px}
+.wrap{padding:0 13px}
+
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.wrap{max-width:none;padding:0}
+.hero{padding:20px 0}
+.layout{grid-template-columns:280px 1fr}
+
+.text-btn{display:none}
+.result-card{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.card{break-inside:avoid}
+.notes{display:none}
+.table-scroll{max-height:none}}
+[hidden]{display:none!important}
+.tax-option{border-top:1px solid var(--line);padding-top:20px;margin-top:5px}
+.tax-toggle{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;cursor:pointer}
+.tax-toggle input{width:17px;height:17px;accent-color:var(--accent);flex:none}
+.tax-fields{padding-top:18px}
+.tax-fields .field:last-child{margin-bottom:5px}
+.date-input{font:inherit;width:100%;min-height:45px;padding:10px 11px;border:1px solid var(--control-border);border-radius:var(--control-radius);color:var(--ink);background:var(--control)}
+.tax-summary{border-top:1px solid var(--line);margin-top:18px;padding-top:15px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tax-summary .metric-value{font-size:17px}
+.tax-summary .metric-label{font-size:10px}
+.tax-detail{font-size:10px;color:var(--muted);line-height:1.6;grid-column:1/-1}
+.legend-line.gross{border-color:var(--gross);border-top-style:dashed}
+.notes-content a{color:var(--accent)}
+.table-hint{font-size:10px;color:var(--muted);line-height:1.6;margin:0 0 13px}
+.form-card{padding-bottom:23px}
+
+.hero { align-items: center; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.65rem); letter-spacing: -.04em; }
+.layout { gap: var(--space-lg); }
+.form-card, .chart-card { padding: var(--space-lg); }
+.result-card { border: 1px solid var(--line); border-top: 2px solid var(--accent); }
+.result-label, .metric-label, .chart-sub { font-size: .8125rem; }
+.total { color: var(--accent); font-weight: 650; }
+#income-tax { color: var(--red); }
+.metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.legend { font-size: .75rem; }
+.legend-line.invested { border-top-style: dotted; }
+.chart-axis { fill: var(--muted); }
+.chart-grid { stroke: var(--control-border); }
+.chart-area-stop { stop-color: var(--accent); }
+.chart-main { stroke: var(--accent); }
+.chart-invested { stroke: var(--invested); }
+.chart-gross { stroke: var(--gross); }
+.chart-point { fill: var(--accent); stroke: var(--paper); }
+.text-btn:hover { color: var(--ink); }
+.input-wrap select:focus-visible { outline-offset: -3px; }
+.date-input[aria-invalid="true"] { border-color: var(--red); }
+.table-tools { flex-wrap: wrap; }
+.table-select { border-color: var(--control-border); }
+tbody tr:nth-child(even) { background: var(--control); }
+.invalid .split-bar { visibility: hidden; }
+@media (max-width: 680px) {
+  .layout { gap: var(--space-md); }
+  .form-card, .chart-card, .result-card { padding: var(--space-md); }
+}
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #fff;
+    --paper: #fff;
+    --control: #f3f6f9;
+    --soft: #edf2f6;
+    --ink: #182531;
+    --muted: #415369;
+    --line: #c5d0da;
+    --control-border: #687989;
+    --accent: #006475;
+    --invested: #4D6073;
+    --gross: #285D9F;
+    --red: #A52840;
+    --success: #176044;
+  }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <main>
+  <section class="hero" aria-labelledby="title">
+   <h1 id="title">Calculadora de juros compostos</h1>
+   <p>Simule o crescimento do investimento com aportes mensais e veja quanto vem dos juros.</p>
+  </section>
+  <noscript><div class="noscript">Ative o JavaScript do navegador para calcular. O arquivo funciona sem conexão com a internet.</div></noscript>
+  <div class="layout">
+   <section class="card form-card" aria-labelledby="simulation-title">
+    <div class="card-head"><h2 id="simulation-title">Sua simulação</h2><button type="button" class="text-btn" id="reset">Restaurar exemplo</button></div>
+    <form id="calculator" novalidate>
+     <div class="field"><label for="initial">Valor inicial</label><div class="input-wrap"><span class="prefix" aria-hidden="true">R$</span><input id="initial" name="initial" type="text" inputmode="decimal" value="10.000,00" autocomplete="off" aria-describedby="initial-help error"></div><p class="hint" id="initial-help">Quanto você tem para começar.</p></div>
+     <div class="field"><label for="deposit">Aporte mensal</label><div class="input-wrap"><span class="prefix" aria-hidden="true">R$</span><input id="deposit" name="deposit" type="text" inputmode="decimal" value="500,00" autocomplete="off" aria-describedby="deposit-help error"></div><p class="hint" id="deposit-help">O valor que você acrescenta a cada mês.</p></div>
+     <div class="field"><label for="rate">Taxa de juros</label><div class="input-wrap"><input id="rate" name="rate" type="text" inputmode="decimal" value="10" autocomplete="off" aria-describedby="rate-format rate-equivalent error"><span class="suffix" aria-hidden="true">%</span><select id="rate-unit" name="rate-unit" aria-label="Período da taxa de juros"><option value="year">ao ano</option><option value="month">ao mês</option></select></div><p class="hint" id="rate-format">Use vírgula ou ponto nos decimais. Exemplo: 1,234%.</p><p class="hint" id="rate-equivalent">Equivale a 0,7974% ao mês.</p></div>
+     <div class="field"><label for="duration">Por quanto tempo?</label><div class="input-wrap"><input id="duration" name="duration" type="text" inputmode="numeric" value="10" autocomplete="off" aria-describedby="duration-help error"><select id="duration-unit" name="duration-unit" aria-label="Unidade do prazo"><option value="years">anos</option><option value="months">meses</option></select></div><p class="hint" id="duration-help">120 meses para deixar o tempo trabalhar.</p></div>
+     <div class="tax-option"><label class="tax-toggle" for="tax-enabled"><input type="checkbox" id="tax-enabled" name="tax-enabled" aria-controls="tax-fields" aria-expanded="false">Descontar Imposto de Renda</label><p class="hint">Opcional. Ative conforme a tributação do investimento.</p><div class="tax-fields" id="tax-fields" hidden>
+      <div class="field"><label for="tax-mode">Como calcular o IR?</label><select id="tax-mode" class="select-full" name="tax-mode"><option value="regressive">Tabela regressiva · renda fixa</option><option value="fixed">Alíquota informada por você</option></select><p class="hint" id="tax-mode-help">IR sobre os juros de cada aporte, conforme o tempo aplicado.</p></div>
+      <div class="field" id="tax-date-field"><label for="start-date">Data inicial da aplicação</label><input type="date" id="start-date" name="start-date" class="date-input" min="1900-01-01" max="2100-12-31" aria-describedby="start-date-help error"><p class="hint" id="start-date-help">Use a data de liquidação para contar os dias de cada aporte.</p></div>
+      <div class="field" id="tax-rate-field" hidden><label for="tax-rate">Alíquota de IR</label><div class="input-wrap"><input type="text" id="tax-rate" name="tax-rate" value="15" inputmode="decimal" autocomplete="off" aria-describedby="tax-rate-help error"><span class="suffix" aria-hidden="true">%</span></div><p class="hint" id="tax-rate-help">Aplicada somente aos juros, no resgate simulado.</p></div>
+     </div></div>
+     <p class="error" id="error" role="alert"></p>
+     <div class="privacy"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.6"/></svg><span>Seus valores ficam apenas nesta página.<br>Nenhum dado é enviado ou salvo.</span></div>
+    </form>
+   </section>
+   <section class="results" id="results" aria-label="Resultado da simulação">
+    <div class="result-card">
+     <div class="result-top"><span class="result-label" id="result-label">Saldo ao final do período</span><span class="period-badge" id="period-badge">Em 10 anos</span></div>
+     <div class="total" id="total" role="status" aria-live="polite" aria-atomic="true">—</div>
+     <div class="metrics"><div><div class="metric-label"><i class="legend-dot" aria-hidden="true"></i>Total investido</div><div class="metric-value" id="invested">—</div></div><div><div class="metric-label"><i class="legend-dot interest" aria-hidden="true"></i><span id="interest-label">Juros acumulados</span></div><div class="metric-value green" id="interest">—</div></div></div>
+     <div class="tax-summary" id="tax-summary" hidden><div><div class="metric-label">Saldo bruto</div><div class="metric-value" id="gross-total">—</div></div><div><div class="metric-label">IR estimado no resgate</div><div class="metric-value" id="income-tax">—</div></div><div class="tax-detail" id="tax-detail"></div></div>
+     <div class="split-bar" aria-hidden="true"><span id="interest-bar"></span></div><div class="composition" id="composition">—</div>
+    </div>
+    <div class="card chart-card">
+     <div class="chart-top"><div><h2>Seu dinheiro ao longo do tempo</h2><p class="chart-sub">A diferença que os juros fazem.</p></div></div>
+     <div class="legend"><span><i class="legend-line" aria-hidden="true"></i><span id="chart-main-label">Saldo com juros</span></span><span id="chart-gross-legend" hidden><i class="legend-line gross" aria-hidden="true"></i>Saldo bruto</span><span><i class="legend-line invested" aria-hidden="true"></i>Total investido</span></div>
+     <div class="chart-wrap"><svg id="chart" viewBox="0 0 660 240" role="img" aria-labelledby="chart-title chart-desc"><title id="chart-title">Evolução do saldo e do total investido</title><desc id="chart-desc">Os valores detalhados estão na tabela de evolução abaixo.</desc><g id="chart-drawing"></g></svg></div>
+     <p class="chart-note" id="chart-note">Simulação bruta, com taxa constante. Não desconta impostos, taxas nem inflação.</p>
+    </div>
+    <details class="card breakdown" id="breakdown"><summary>Evolução em detalhes <span class="chevron" aria-hidden="true">⌄</span></summary><div class="table-tools"><label><span class="sr-only">Agrupar tabela por</span><select id="table-unit" class="table-select"><option value="years">Por ano</option><option value="months">Por mês</option></select></label></div><p class="table-hint" id="tax-table-hint" hidden>Cada linha simula um resgate total naquele momento. O IR não é descontado mês a mês.</p><div class="table-scroll" tabindex="0" role="region" aria-label="Tabela de evolução"><table><caption>Evolução do total investido, juros brutos, saldo bruto e IR estimado no resgate. Valores em reais.</caption><thead><tr><th scope="col" id="period-header">Período</th><th scope="col">Investido (R$)</th><th scope="col">Juros brutos (R$)</th><th scope="col">Saldo bruto (R$)</th><th scope="col" id="tax-header" hidden>IR (R$)</th><th scope="col" id="net-header" hidden>Após IR (R$)</th></tr></thead><tbody id="table-body"></tbody></table></div></details>
+   </section>
+  </div>
+  <details class="notes"><summary>Como o cálculo funciona</summary><div class="notes-content"><p>A taxa informada é efetiva. Uma taxa anual vira mensal por <strong>(1 + taxa anual)^(1/12) − 1</strong>, com as taxas em forma decimal. Por isso, 12% ao ano não equivale a 1% ao mês.</p><p>O saldo é atualizado a cada mês, com juros sobre o saldo anterior e com o aporte no fim do mês. Há um aporte por mês do prazo, além do valor inicial.</p><div class="formula">Aportes no fim: VF = C × (1 + i)^n + A × [(1 + i)^n − 1] / i</div><p>C é o valor inicial, A é o aporte mensal, i é a taxa mensal e n é o número de meses. Com taxa zero, VF = C + A × n.</p><p><strong>IR opcional:</strong> desligado por padrão. Ao ativar, o imposto incide apenas sobre os juros positivos, em um resgate total simulado. A alíquota informada por você é aplicada a todos os juros. Na tabela regressiva, cada aporte tem sua própria idade, em dias corridos: até 180 dias, 22,5%; de 181 a 360, 20%; de 361 a 720, 17,5%; acima de 720, 15%.</p><p>A data inicial representa a liquidação da aplicação. Os aportes seguem o mesmo dia dos meses seguintes; quando esse dia não existe, usa-se o último dia do mês. Os aportes entram na data final de cada período. Não há ajustes por fins de semana ou feriados. O rendimento continua mensal; as datas determinam somente a faixa de IR.</p><p>O saldo após IR não desconta IOF, taxas ou inflação. Em aplicações com menos de 30 dias, o IOF pode alterar o imposto e o valor de resgate. O modelo considera uma aplicação sem vencimentos ou tributação intermediária: não simula come-cotas, cupons, venda de cotas nem vencimentos com reaplicação. Desligar o IR é uma escolha da simulação e não classifica um investimento como isento.</p><p>Regras de renda fixa conferidas em 25/10/2026: <a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026" target="_blank" rel="noopener noreferrer">Receita Federal — tabela de 2026</a> e <a href="https://www.tesourodireto.com.br/sobre-o-tesouro/regras-e-regulamento" target="_blank" rel="noopener noreferrer">Tesouro Direto — tributação e contagem de prazo</a>. Esses links precisam de internet; a calculadora continua funcionando sem conexão.</p><p>Os cálculos mantêm a precisão interna; só a exibição é arredondada para centavos. Cada linha apresenta o IR de um resgate hipotético, sem deduzi-lo do capital que continua rendendo. Ao fechar ou recarregar, os valores voltam ao exemplo e o IR fica desligado. Valores aceitos: até R$ 1 trilhão por campo, taxa de juros de 0 a 1.000% por período, IR informado de 0 a 100% e prazo de 1 a 1.200 meses (100 anos).</p></div></details>
+ </main>
+</div>
+<script id="math-core">
+'use strict';
+const Finance = (() => {
+  function parseNumber(raw) {
+    let text = String(raw).trim().replace(/^R\$\s*/, '').replace(/[\s\u00a0]/g, '');
+    if (!text || !/^(?:\d[\d.,]*|[.,]\d+)$/.test(text)) return NaN;
+    if (text.includes(',')) {
+      if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)?(?:,\d*)$/.test(text)) return NaN;
+      text = text.replace(/\./g, '').replace(',', '.');
+    } else if (/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(text)) {
+      text = text.replace(/\./g, '');
+    } else if (!/^\d*(?:\.\d*)?$/.test(text)) return NaN;
+    return Number(text);
+  }
+  function parsePercentage(raw) {
+    const text = raw.trim();
+    if (!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(text)) return NaN;
+    return Number(text.replace(',', '.'));
+  }
+  function monthlyRate(rate, unit) {
+    return unit === 'year' ? Math.expm1(Math.log1p(rate / 100) / 12) : rate / 100;
+  }
+  function taxRateForDays(days) {
+    if (!Number.isInteger(days) || days < 0) throw new RangeError('Prazo tributário inválido.');
+    return days <= 180 ? 0.225 : days <= 360 ? 0.20 : days <= 720 ? 0.175 : 0.15;
+  }
+  function parseDate(iso) {
+    if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) throw new RangeError('Informe uma data inicial válida.');
+    const [year, month, day] = iso.split('-').map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (year < 1900 || year > 2100 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) throw new RangeError('Informe uma data inicial entre 1900 e 2100.');
+    return date;
+  }
+  function addMonths(date, months) {
+    const first = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, 1));
+    const lastDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+    first.setUTCDate(Math.min(date.getUTCDate(), lastDay));
+    return first;
+  }
+  function calculate({initial, deposit, rate, rateUnit, months, timing, taxMode = 'none', taxRate = 15, startDate = ''}) {
+    if (![initial, deposit, rate].every(Number.isFinite) || initial < 0 || deposit < 0 || initial > 1e12 || deposit > 1e12 || rate < 0 || rate > 1000 || !Number.isInteger(months) || months < 1 || months > 1200 || !['year','month'].includes(rateUnit) || !['begin','end'].includes(timing)) throw new RangeError('Parâmetros inválidos.');
+    if (!['none','regressive','fixed'].includes(taxMode) || (taxMode === 'fixed' && (!Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100))) throw new RangeError('Alíquota de IR: informe um valor entre 0 e 100%.');
+    const applicationDate = taxMode === 'regressive' ? parseDate(startDate) : null;
+    const dates = applicationDate
+      ? Array.from({length: months + 1}, (_, month) => addMonths(applicationDate, month))
+      : null;
+    const i = monthlyRate(rate, rateUnit);
+    const growthLog = Math.log1p(i);
+    let balance = initial;
+    const lots = [{amount:initial, month:0}];
+    const rows = [{month:0, contribution:initial, invested:initial, earned:0, interest:0, balance, incomeTax:0, netBalance:initial, netInterest:0, date:dates ? dates[0].toISOString().slice(0,10) : ''}];
+    for (let month = 1; month <= months; month++) {
+      const earned = (balance + (timing === 'begin' ? deposit : 0)) * i;
+      balance += earned + deposit;
+      if (!Number.isFinite(balance) || balance > 1e18) throw new RangeError('A combinação de taxa e prazo gera um saldo acima do limite de R$ 1 quintilhão. Reduza a taxa ou o prazo.');
+      const invested = initial + deposit * month;
+      const interest = Math.max(0, balance - invested);
+      let incomeTax = 0;
+      if (taxMode === 'fixed') incomeTax = interest * taxRate / 100;
+      if (taxMode === 'regressive') {
+        lots.push({amount:deposit, month:timing === 'begin' ? month - 1 : month});
+        for (const lot of lots) {
+          if (lot.amount === 0) continue;
+          const days = Math.round((dates[month] - dates[lot.month]) / 86400000);
+          const growthExponent = growthLog * (month - lot.month);
+          const growth = Math.expm1(growthExponent);
+          const profit = Number.isFinite(growth)
+            ? lot.amount * growth
+            : Math.exp(Math.log(lot.amount) + growthExponent) - lot.amount;
+          incomeTax += Math.max(0, profit) * taxRateForDays(days);
+        }
+        incomeTax = Math.min(interest, incomeTax);
+      }
+      rows.push({month, contribution:deposit, invested, earned, interest, balance, incomeTax, netBalance:balance - incomeTax, netInterest:interest - incomeTax, date:dates ? dates[month].toISOString().slice(0,10) : ''});
+    }
+    return {rows, monthlyRate:i, taxMode, taxRate, ...rows[rows.length - 1]};
+  }
+  return {parseNumber, parsePercentage, parseDate, calculate};
+})();
+</script>
+<script id="app">
+'use strict';
+(() => {
+ const $ = id => document.getElementById(id);
+ const money = new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'});
+ const decimal = new Intl.NumberFormat('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+ const percent = new Intl.NumberFormat('pt-BR', {maximumFractionDigits:4});
+ const sharePercent = new Intl.NumberFormat('pt-BR', {maximumFractionDigits:1});
+ const compact = new Intl.NumberFormat('pt-BR', {notation:'compact', maximumFractionDigits:1});
+ let result = null, timer;
+ const today = new Date();
+ const todayISO = [today.getFullYear(), String(today.getMonth() + 1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
+ $('start-date').value = todayISO;
+ $('start-date').defaultValue = todayISO;
+ function syncTaxControls() {
+   const enabled = $('tax-enabled').checked, fixed = $('tax-mode').value === 'fixed';
+   $('tax-enabled').setAttribute('aria-expanded', String(enabled));
+   $('tax-fields').hidden = !enabled;
+   $('tax-date-field').hidden = fixed;
+   $('tax-rate-field').hidden = !fixed;
+   for (const id of ['tax-summary','tax-table-hint','tax-header','net-header','chart-gross-legend']) $(id).hidden = !enabled;
+   $('result-label').textContent = enabled ? 'Saldo estimado após IR' : 'Saldo ao final do período';
+   $('interest-label').textContent = enabled ? 'Juros após IR' : 'Juros acumulados';
+   $('chart-main-label').textContent = enabled ? 'Saldo após IR' : 'Saldo com juros';
+   $('tax-mode-help').textContent = fixed ? 'A mesma alíquota sobre todos os juros.' : 'IR sobre os juros de cada aporte, conforme o tempo aplicado.';
+   $('chart-note').textContent = enabled ? 'Saldo após IR em resgates hipotéticos. Não desconta IOF, taxas nem inflação.' : 'Simulação bruta, com taxa constante. Não desconta impostos, taxas nem inflação.';
+ }
+ function inputConfig() {
+   const config = {initial:Finance.parseNumber($('initial').value), deposit:Finance.parseNumber($('deposit').value), rate:Finance.parsePercentage($('rate').value), rateUnit:$('rate-unit').value, timing:'end'};
+   config.taxMode = $('tax-enabled').checked ? $('tax-mode').value : 'none';
+   config.taxRate = Finance.parsePercentage($('tax-rate').value);
+   config.startDate = $('start-date').value;
+   const errors = [];
+   for (const [id, label, max] of [['initial','Valor inicial',1e12], ['deposit','Aporte mensal',1e12], ['rate','Taxa de juros',1000]]) {
+     const invalid = !Number.isFinite(config[id]) || config[id] < 0 || config[id] > max;
+     $(id).setAttribute('aria-invalid', String(invalid));
+     if (invalid) errors.push(label + ': informe um valor entre 0 e ' + new Intl.NumberFormat('pt-BR').format(max) + '.');
+   }
+   const text = $('duration').value.trim();
+   const duration = /^\d+$/.test(text) ? Number(text) : NaN;
+   config.months = duration * ($('duration-unit').value === 'years' ? 12 : 1);
+   const badDuration = !Number.isInteger(config.months) || config.months < 1 || config.months > 1200;
+   $('duration').setAttribute('aria-invalid', String(badDuration));
+   if (badDuration) errors.push('Prazo: informe de 1 a ' + ($('duration-unit').value === 'years' ? '100 anos' : '1.200 meses') + ', em números inteiros.');
+   const badTax = config.taxMode === 'fixed' && (!Number.isFinite(config.taxRate) || config.taxRate < 0 || config.taxRate > 100);
+   $('tax-rate').setAttribute('aria-invalid', String(badTax));
+   if (badTax) errors.push('Alíquota de IR: informe um valor entre 0 e 100%.');
+   let badDate = false;
+   if (config.taxMode === 'regressive') {try {Finance.parseDate(config.startDate);} catch(error) {badDate = true;errors.push(error.message);}}
+   $('start-date').setAttribute('aria-invalid', String(badDate));
+   if (errors.length) throw new Error(errors.join(' '));
+   return config;
+ }
+ function renderChart(rows) {
+   const W=660, H=240, left=66, right=15, top=20, bottom=32;
+   const pw=W-left-right, ph=H-top-bottom, months=rows.length-1;
+   const taxed = result.taxMode !== 'none';
+   const key = taxed ? 'netBalance' : 'balance';
+   const final=rows[months][key];
+   const gross=rows[months].balance;
+   const max=gross > 0 ? gross * 1.08 : 100;
+   const x=m => left+m/months*pw, y=v => top+ph-v/max*ph;
+   const label=v => v === 0 ? 'R$ 0' : 'R$ ' + compact.format(v);
+   let svg='';
+   for(let j=0;j<=4;j++){
+     const value=max*j/4, yp=y(value);
+     svg+='<line x1="'+left+'" y1="'+yp+'" x2="'+(W-right)+'" y2="'+yp+'" class="chart-grid" stroke-dasharray="3 5"/><text x="'+(left-11)+'" y="'+(yp+4)+'" text-anchor="end" class="chart-axis" font-size="10">'+label(value)+'</text>';
+   }
+   const sampled=rows.filter((r,i)=>i===0||i===months||i%Math.max(1,Math.floor(months/240))===0);
+   const path=key => sampled.map((r,i)=>(i?'L':'M')+x(r.month).toFixed(2)+','+y(r[key]).toFixed(2)).join(' ');
+   svg+='<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="100%"><stop offset="0%" class="chart-area-stop" stop-opacity=".5"/><stop offset="100%" class="chart-area-stop" stop-opacity=".04"/></linearGradient></defs>';
+   svg+='<path d="'+path(key)+' L'+x(months)+','+y(0)+' L'+left+','+y(0)+' Z" fill="url(#area)"/>';
+   svg+='<path d="'+path('invested')+'" fill="none" class="chart-invested" stroke-width="2" stroke-dasharray="2 5"/>';
+   if (taxed) svg+='<path d="'+path('balance')+'" fill="none" class="chart-gross" stroke-width="2" stroke-dasharray="4 4"/>';
+   svg+='<path d="'+path(key)+'" fill="none" class="chart-main" stroke-width="2.8" stroke-linejoin="round"/>';
+   svg+='<circle cx="'+x(months)+'" cy="'+y(final)+'" r="4" class="chart-point" stroke-width="2"/>';
+   const useYears=months>=24&&months%12===0;
+   const ticks=[...new Set(Array.from({length:6},(_,i)=>Math.round(months*i/5)))];
+   for(const m of ticks){const value=useYears?percent.format(m/12):m;svg+='<text x="'+x(m)+'" y="'+(H-9)+'" text-anchor="'+(m===0?'start':m===months?'end':'middle')+'" class="chart-axis" font-size="10">'+value+' '+(useYears?'a':'m')+'</text>';}
+   $('chart-drawing').innerHTML=svg;
+   $('chart-desc').textContent='Em '+months+' '+(months===1?'mês':'meses')+', o saldo '+(taxed?'após IR ':'')+'passa de '+money.format(rows[0].balance)+' para '+money.format(final)+'. Total investido: '+money.format(rows[months].invested)+'. '+(taxed?'Saldo bruto: '+money.format(gross)+'. IR estimado: '+money.format(result.incomeTax)+'. ':'')+'Consulte os valores na tabela de evolução em detalhes.';
+ }
+ function renderTable() {
+   if(!result)return;
+   const annual=$('table-unit').value==='years';
+   const rows=result.rows.filter(r=>!annual||r.month===0||r.month%12===0||r.month===result.month);
+   $('table-body').innerHTML=rows.map(r=>{
+     const label=r.month===0?'Início':annual&&r.month%12===0?'Ano '+r.month/12:'Mês '+r.month;
+     return '<tr><td>'+label+'</td><td>'+decimal.format(r.invested)+'</td><td>'+decimal.format(r.interest)+'</td><td>'+decimal.format(r.balance)+'</td>'+(result.taxMode !== 'none'?'<td>'+decimal.format(r.incomeTax)+'</td><td>'+decimal.format(r.netBalance)+'</td>':'')+'</tr>';
+   }).join('');
+ }
+ function update() {
+   clearTimeout(timer);
+   syncTaxControls();
+   try {
+     const config=inputConfig();
+     result=Finance.calculate(config);
+     $('error').textContent='';
+     $('results').classList.remove('invalid');     const monthly=config.rateUnit==='year';
+     const equivalent=monthly?result.monthlyRate*100:Math.expm1(12*Math.log1p(result.monthlyRate))*100;
+     $('rate-equivalent').textContent='Equivale a '+percent.format(equivalent)+'% '+(monthly?'ao mês.':'ao ano.');
+     $('duration-help').textContent=config.months+' '+(config.months===1?'mês':'meses')+' para deixar o tempo trabalhar.';
+     const duration=Number($('duration').value), years=$('duration-unit').value==='years';
+     $('period-badge').textContent='Em '+duration+' '+(years?(duration===1?'ano':'anos'):(duration===1?'mês':'meses'));
+     const taxed = config.taxMode !== 'none';
+     const displayedBalance = taxed ? result.netBalance : result.balance;
+     const displayedInterest = taxed ? result.netInterest : result.interest;
+     $('total').textContent=money.format(displayedBalance);
+     $('invested').textContent=money.format(result.invested);
+     $('interest').textContent=money.format(displayedInterest);
+     $('gross-total').textContent=money.format(result.balance);
+     $('income-tax').textContent=(result.incomeTax>0?'− ':'')+money.format(result.incomeTax);
+     const effectiveIR = result.interest>0?result.incomeTax/result.interest*100:0;
+     const finalDate = result.date ? result.date.split('-').reverse().join('/') : '';
+     $('tax-detail').textContent = taxed ? (config.taxMode==='regressive'?'Resgate em '+finalDate+' · IR por aporte · alíquota efetiva: '+percent.format(effectiveIR)+'% dos juros.':'Alíquota informada: '+percent.format(config.taxRate)+'% dos juros no resgate.') : '';
+     const share=displayedBalance>0?displayedInterest/displayedBalance*100:0;
+     $('interest-bar').style.width=share+'%';
+     $('composition').textContent=displayedBalance===0?'Acrescente um valor inicial ou um aporte para simular.':sharePercent.format(share)+'% do saldo final vem dos juros'+(taxed?' após IR.':'.');
+     renderChart(result.rows);
+     if($('breakdown').open)renderTable();
+   }catch(error){
+     result=null;
+     $('error').textContent=error.message;
+     $('results').classList.add('invalid');     for(const id of ['total','invested','interest','gross-total','income-tax'])$(id).textContent='—';
+     $('tax-detail').textContent='';
+     $('composition').textContent='Confira os campos da simulação.';
+     $('rate-equivalent').textContent='';
+     $('duration-help').textContent='';
+     $('period-badge').textContent='Ajuste os valores';
+     $('table-body').innerHTML='';
+   }
+ }
+ $('calculator').addEventListener('submit',e=>{e.preventDefault();update();});
+ $('calculator').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(update,150);});
+ $('calculator').addEventListener('change',update);
+ for(const id of ['initial','deposit'])$(id).addEventListener('blur',()=>{const n=Finance.parseNumber($(id).value);if(Number.isFinite(n)&&n>=0&&n<=1e12)$(id).value=decimal.format(n);update();});
+ $('reset').addEventListener('click',()=>{$('calculator').reset();update();});
+ $('breakdown').addEventListener('toggle',()=>{if($('breakdown').open)renderTable();});
+ $('table-unit').addEventListener('change',renderTable);
+ update();
+})();
+</script>
+</body>
+</html>
