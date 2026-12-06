@@ -1,7 +1,5 @@
 # Calculadora de juros compostos
 
-[Abrir a calculadora](https://moutcode.github.io/calculadora-de-juros-compostos/)
-
 Simule o crescimento de um investimento com valor inicial e aportes mensais. A calculadora mostra o saldo, o total investido e a evolução por mês ou por ano.
 
 ## Como funciona
